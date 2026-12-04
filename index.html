@@ -2243,8 +2243,9 @@ th[aria-sort] .sortb i {
         </table>
         <p>
           More orders than riders never changes the level; it only changes the delivery times customers see. A
-          manager can lower a red zone to orange for 30 minutes with an override, which needs their name and a
-          reason and goes in the log.
+          manager can add protection but never lift a red stop or skip a required rest. Only health and safety can
+          correct a verified data error, such as a faulty station reading, with a name and a reason; it lasts 30
+          minutes and goes in the log.
         </p>
 
         <h3 id="h-wbgt">Zone heat (WBGT)</h3>
@@ -2290,7 +2291,7 @@ th[aria-sort] .sortb i {
           </thead>
           <tbody>
             <tr><td>1 Plan shifts</td><td>Forecast tab: pedal bike shifts that cross 12:00 to 17:00 in an orange or red zone move to the morning and evening, sent the day before.</td></tr>
-            <tr><td>2 Assign smarter</td><td>In orange and red zones bicycles get short trips only; long trips go to motorbikes and cars. The log marks these "Step 2".</td></tr>
+            <tr><td>2 Assign smarter</td><td>In orange zones, and in red zones only until the stop takes effect, bicycles get short trips only; long trips go to motorbikes and cars. The log marks these "Step 2".</td></tr>
             <tr><td>3 Cut waiting in the sun</td><td>In orange and red zones riders wait in the shade until the food is ready, and the wait refills their heat budget. Shown as "Waiting in shade".</td></tr>
             <tr><td>4 Paid rest</td><td>When a heat budget runs out: a paid 15 minute break at the nearest water point.</td></tr>
             <tr><td>5 Full stop</td><td>Red zones: no orders for bicycles, electric bikes or motorbikes; cars continue.</td></tr>
@@ -2908,7 +2909,7 @@ const HGMAP = {"names":["Passeig de Joan de Borbó","Carrer del Judici","Carrer 
           log(
             "Step 2",
             pedal(s)
-              ? `${s.id}: short trips only while the zone is orange or red; long trips go to motorbikes and cars.`
+              ? `${s.id}: short trips only while the zone is orange; once it is red, two wheel riders take no new orders.`
               : `${s.id}: gets the longer trips while bicycles keep theirs short.`,
             s.id,
           );
@@ -3053,7 +3054,7 @@ const HGMAP = {"names":["Passeig de Joan de Borbó","Carrer del Judici","Carrer 
         S.k.ov++;
         log(
           "Override",
-          `${o.who} overrides red in ${ZM[o.z].name} until ${fmt(o.to)}. Reason: ${o.why}.`,
+          `${o.who} (health and safety) corrects a verified data error in ${ZM[o.z].name}: red lifted until ${fmt(o.to)}. Reason: ${o.why}.`,
           null,
           o.z,
         );
@@ -4006,7 +4007,7 @@ const HGMAP = {"names":["Passeig de Joan de Borbó","Carrer del Judici","Carrer 
       if (!$("zdyn") || key !== zkey) {
         zkey = key;
         pane.innerHTML = `<div class="det"><button class="back" data-back>&#8592; All zones</button><div class="dh"><h2>${z.name}</h2>${lvChip(e)}</div><p class="sub" id="zsub"></p><div id="zdyn"></div><h3>Rules running now</h3><ul class="rules">${RULES[e].map((r) => `<li>${r}</li>`).join("")}</ul>
-   <h3>Override</h3><div id="zform">${o ? `<p>Override active until ${fmt(o.to)}, logged by ${esc(o.who)}.</p>` : raw(z, t) === 3 ? `<form class="ovf" id="ovf"><p style="margin:0">Lets two wheel riders take orders here for 30 minutes. Needs a named manager and a reason, and goes in the log.</p><label for="ovw">Manager</label><input id="ovw" maxlength="40" autocomplete="off" placeholder="Name and surname"><label for="ovr">Reason</label><select id="ovr"><option>Medical supplies order</option><option>Alert ending early, confirmed by phone</option><option>Other, details in the shift report</option></select><button class="btn" type="submit">Log override for 30 minutes</button><p class="err" id="ove" role="alert"></p></form>` : "<p>Only needed when the zone is red.</p>"}</div></div>`;
+   <h3>Data correction</h3><div id="zform">${o ? `<p>Data correction active until ${fmt(o.to)}, logged by ${esc(o.who)} (health and safety).</p>` : raw(z, t) === 3 ? `<form class="ovf" id="ovf"><p style="margin:0">Health and safety only: correct a verified data error, such as a faulty station reading, for 30 minutes. Needs a name and a reason, and goes in the log. Managers cannot lift a red stop.</p><label for="ovw">Health and safety officer</label><input id="ovw" maxlength="40" autocomplete="off" placeholder="Name and surname"><label for="ovr">Reason</label><select id="ovr"><option>Station reading verified as faulty</option><option>Official alert lifted early, confirmed with the agency</option><option>Other verified data error, details in the report</option></select><button class="btn" type="submit">Log data correction for 30 minutes</button><p class="err" id="ove" role="alert"></p></form>` : "<p>Only for a zone at red.</p>"}</div></div>`;
       }
       $("zsub").textContent =
         `Heat Guard follows the highest source: ${drvT}. Now ${Math.round(tc(z, t))} °C, zone heat WBGT ${wb(z, t).toFixed(1)}.`;
@@ -4296,7 +4297,7 @@ const HGMAP = {"names":["Passeig de Joan de Borbó","Carrer del Judici","Carrer 
       });
     };
     return `<h3>What steps 2 and 3 changed today</h3>
-  <p class="lead">The live day next to a replay of the same day with steps 2 and 3 switched off: no short trips for bicycles in orange and red zones, and riders wait at the restaurant instead of in the shade. Riders, shifts, weather and alerts are the same.</p>
+  <p class="lead">The live day next to a replay of the same day with steps 2 and 3 switched off: no short trips for bicycles in orange zones (and red zones until the stop), and riders wait at the restaurant instead of in the shade. Riders, shifts, weather and alerts are the same.</p>
   <div class="tw"><table class="kt"><thead><tr><th>So far today</th><th class="num">Steps 2 and 3 on</th><th class="num">Replay without</th><th class="num">Difference</th></tr></thead><tbody>
   ${rows.map(([n, a, b, f, w]) => `<tr><td>${n}</td><td class="num">${f(a)}</td><td class="num">${f(b)}</td><td class="num diff">${said(a, b, f, w)}</td></tr>`).join("")}
   </tbody></table></div>
@@ -4504,7 +4505,7 @@ const HGMAP = {"names":["Passeig de Joan de Borbó","Carrer del Judici","Carrer 
       y += 2 * bh + 2 + 16;
     }
     return `<h3>Exposure by vehicle</h3>
-  <p class="lead">Step 2 at work: in orange and red zones bicycles get short trips and long trips go to motorbikes and cars. Average delivery trip in orange or red zones.</p>
+  <p class="lead">Step 2 at work: in orange zones, and in red zones until the stop takes effect, bicycles get short trips and long trips go to motorbikes and cars. Average delivery trip in orange or red zones.</p>
   ${lgd([["var(--ink)", "Steps 2 and 3 on"], ["#9aa0a6", "Replay without"]])}
   <svg class="ch" width="${W}" height="${y}" role="img" aria-label="Average trip in orange or red zones by vehicle">${s}</svg>
   <div class="tw"><table class="kt sm"><thead><tr><th>Vehicle</th><th>Work level</th><th class="num">Riders</th><th class="num">In the sun, per rider</th><th class="num">Paid breaks, per rider</th><th class="num">Over the limit</th></tr></thead><tbody>
@@ -4595,7 +4596,7 @@ const HGMAP = {"names":["Passeig de Joan de Borbó","Carrer del Judici","Carrer 
       btn: "Heat Guard, our proposal",
       name: "Heat Guard, steps 1 to 5",
       short: "Heat Guard",
-      rest: 28,
+      rest: 27,
       what: "Plan shifts, assign smarter and cut waiting in the sun first; paid rest starts when a heat budget runs out; two wheelers stop at red.",
     },
     {
@@ -4603,7 +4604,7 @@ const HGMAP = {"names":["Passeig de Joan de Borbó","Carrer del Judici","Carrer 
       btn: "Paid rest only",
       name: "Paid rest only",
       short: "Paid rest only",
-      rest: 40,
+      rest: 39,
       what: "Paid rest at full health guidance, with no shift planning, smarter assignment or shaded waiting.",
     },
     {
@@ -4649,14 +4650,14 @@ const HGMAP = {"names":["Passeig de Joan de Borbó","Carrer del Judici","Carrer 
   <p class="formula">${num(v.riders)} riders × ${v.hours} h × ${sc.rest}% in paid rest × ${v.oph} orders × ${v.lost}% lost × €${v.eur} = <b>${eur(c.aft)}</b> an afternoon<br />× ${v.days} hot afternoons = <b>${eur(c.summer)}</b> a summer</p>
   ${
     sc.k === "hg"
-      ? `<p class="note">How 28% is reached: steps 1 and 2 move half of the midday pedal bike hours to electric motorbikes and cars, which need no paid rest on a typical hot afternoon (0.18 × 0.67 + 0.36 × 0.44 ≈ 28%, against 40% with paid rest only). The figure counts lost orders only, so it is a lower bound: the running costs of steps 1 to 3 (shift changes, more motorbike hours, shade partners and tighter pickups) are not estimated yet, and the pilot measures them. Red afternoons are left out because Glovo's own protocol already stops two wheelers at red. Riders are salaried, so paid rest adds no wage cost.</p>`
-      : `<p class="note">On a typical hot afternoon (zone heat about WBGT 29.9) riders spend 40% of the hottest hours in paid rest: about 1 in 20 orders between 12:00 and 18:00 over a summer. Conservative: it does not subtract the 10 minutes per 2 hours Glovo already gives. If every hot afternoon were warm, the summer would cost about €0.15m; if every one were very hot, about €0.59m. Riders are salaried, so paid rest adds no wage cost.</p>`
+      ? `<p class="note">How 27% is reached: steps 1 and 2 move half of the midday pedal bike hours to electric motorbikes and cars, which need no paid rest on a typical hot afternoon (0.18 × 40/60 + 0.36 × 25/60 = 27%, against 39% with paid rest only). The figure counts lost orders only, so it is a lower bound: the running costs of steps 1 to 3 (shift changes, more motorbike hours, shade partners and tighter pickups) are not estimated yet, and the pilot measures them. Red afternoons are left out because Glovo's own protocol already stops two wheelers at red. Riders are salaried, so paid rest adds no wage cost.</p>`
+      : `<p class="note">On a typical hot afternoon (zone heat about WBGT 29.9) riders spend 39% of the hottest hours in paid rest: for each vehicle, its fleet share times (60 minus riding minutes allowed minus 5) divided by 60, where the 5 minutes are time inside restaurants and at doors (0.36 × 40/60 + 0.36 × 25/60 = 39%). If every hot afternoon were warm, the summer would cost about €0.17m; if every one were very hot, about €0.55m; with zone heat 1 °C higher, about €0.47m. Riders are salaried, so paid rest adds no wage cost.</p>`
   }`;
     // one bar per scenario, the chosen one in ink
     const l = 112,
       r = chW - 62,
       bh = 18,
-      max = costOf(40).summer;
+      max = costOf(39).summer;
     let y = 4,
       s = "";
     for (const q of CSC) {
@@ -4671,7 +4672,7 @@ const HGMAP = {"names":["Passeig de Joan de Borbó","Carrer del Judici","Carrer 
       y += bh + 14;
     }
     s += `<line class="bl" x1="${l}" x2="${l}" y1="0" y2="${y - 10}"/>`;
-    const chart = `<h4>Lost orders per summer, by scenario</h4><svg class="ch" width="${chW}" height="${y - 6}" role="img" aria-label="Lost orders per summer: Heat Guard ${eurm(costOf(28).summer)}, paid rest only ${eurm(costOf(40).summer)}, no change €0">${s}</svg>
+    const chart = `<h4>Lost orders per summer, by scenario</h4><svg class="ch" width="${chW}" height="${y - 6}" role="img" aria-label="Lost orders per summer: Heat Guard ${eurm(costOf(27).summer)}, paid rest only ${eurm(costOf(39).summer)}, no change €0">${s}</svg>
   <p class="note">Lost orders only. Heat Guard's figure is a lower bound until the pilot measures the running costs of steps 1 to 3; no change loses no orders and keeps the legal risk.</p>`;
     const restRow =
       sc.k === "none"
@@ -4681,9 +4682,9 @@ const HGMAP = {"names":["Passeig de Joan de Borbó","Carrer del Judici","Carrer 
       ["Riders on shift at lunch", num(v.riders), "Estimate: about 15,000 riders in Spain × 12% in Barcelona × half on shift."],
       ["Hottest hours per afternoon", v.hours + " h", "Assumption: about 12:00 to 16:00."],
       ["Share of those hours in paid rest", ...restRow],
-      ["Orders per rider hour", String(v.oph), "Assumption, to check in our interviews."],
+      ["Orders per rider hour", String(v.oph), "Assumption, to check with Glovo employees."],
       ["Share of paused orders lost", v.lost + "%", "Assumption: some orders move to cars or to other times, because rest is staggered."],
-      ["Lost per order", "€" + v.eur, "Assumption, to check in our interviews."],
+      ["Lost per order", "€" + v.eur, "Assumption, to check with Glovo employees."],
       ["Hot afternoons per summer", String(v.days), "Fact: 76 days above 30 °C in Barcelona from June to August 2026 (3Cat)."],
     ];
     return `<h3>Cost of paid rest over a summer</h3>
@@ -5001,7 +5002,7 @@ const HGMAP = {"names":["Passeig de Joan de Borbó","Carrer del Judici","Carrer 
     e.preventDefault();
     const who = $("ovw").value.trim();
     if (!who) {
-      $("ove").textContent = "Add the manager's name.";
+      $("ove").textContent = "Add the health and safety officer's name.";
       return;
     }
     OV.push({ z: sel.z, from: S.t, to: S.t + 30, who, why: $("ovr").value });
